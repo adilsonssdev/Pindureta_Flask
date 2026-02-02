@@ -1,0 +1,9 @@
+pindureta/
+├── app.py
+├── requirements.txt
+├── config.py
+├── credentials.json (você precisará obter este arquivo)
+├── static/
+│   └── style.css
+└── templates/
+    └── index.html

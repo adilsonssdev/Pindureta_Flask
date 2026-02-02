@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exportar Dados - Sistema Pindureta</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='export.css') }}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <h1><i class="fas fa-file-export"></i> Opções de Exportação</h1>
+    <p class="subtitle">Exporte seus dados em diversos formatos</p>
+</header>
+
+<nav class="navigation">
+    <a href="{{ url_for('index') }}" class="nav-link">
+        <i class="fas fa-arrow-left"></i> Voltar para a Página Principal
+    </a>
+</nav>
+
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="messages">
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }}">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<main class="export-section">
+
+<div class="section-header">
+    <h2>Selecione o Formato de Exportação</h2>
+
+    <p>
+        Escolha como você deseja baixar ou compartilhar os
+        <strong>{{ total_registros or 0 }}</strong>
+        registros do Pindureta.
+    </p>
+</div>
+
+<div class="export-options">
+
+<!-- Excel -->
+<div class="export-option">
+    <div class="option-header">
+        <i class="fas fa-file-excel" style="color:#217346;"></i>
+        <h3>Excel (.xlsx)</h3>
+    </div>
+
+    <p class="option-description">
+        Ideal para análises detalhadas, gráficos e relatórios profissionais.
+    </p>
+
+    <a href="{{ url_for('exportar_excel') }}" class="btn-export">
+        <i class="fas fa-download"></i> Baixar Excel
+    </a>
+</div>
+
+
+<!-- CSV -->
+<div class="export-option">
+    <div class="option-header">
+        <i class="fas fa-file-csv" style="color:#FF9800;"></i>
+        <h3>CSV (.csv)</h3>
+    </div>
+
+    <p class="option-description">
+        Formato simples e compatível com qualquer planilha.
+    </p>
+
+    <a href="{{ url_for('exportar_csv') }}" class="btn-export">
+        <i class="fas fa-download"></i> Baixar CSV
+    </a>
+</div>
+
+
+<!-- JSON -->
+<div class="export-option">
+    <div class="option-header">
+        <i class="fas fa-code"></i>
+        <h3>JSON (.json)</h3>
+    </div>
+
+    <p class="option-description">
+        Ideal para integrações e backup técnico.
+    </p>
+
+    <a href="{{ url_for('exportar_json') }}" class="btn-export">
+        <i class="fas fa-download"></i> Baixar JSON
+    </a>
+</div>
+
+
+<!-- PDF -->
+<div class="export-option">
+    <div class="option-header">
+        <i class="fas fa-file-pdf" style="color:#F40F02;"></i>
+        <h3>Relatório HTML/PDF</h3>
+    </div>
+
+    <p class="option-description">
+        Visualize e imprima como PDF diretamente do navegador.
+    </p>
+
+    <a href="{{ url_for('exportar_pdf') }}" class="btn-export" target="_blank">
+        <i class="fas fa-eye"></i> Visualizar Relatório
+    </a>
+</div>
+
+
+<!-- Google Sheets -->
+<div class="export-option">
+    <div class="option-header">
+        <i class="fab fa-google-drive" style="color:#4285F4;"></i>
+        <h3>Novo Google Sheets</h3>
+    </div>
+
+    <p class="option-description">
+        Cria uma nova planilha no Google Drive com os dados atuais.
+    </p>
+
+    <a href="{{ url_for('exportar_google_sheets') }}" class="btn-export">
+        <i class="fas fa-cloud-upload-alt"></i> Criar Cópia
+    </a>
+</div>
+
+
+<!-- Email -->
+<div class="export-option">
+
+    <div class="option-header">
+        <i class="fas fa-envelope" style="color:#e74c3c;"></i>
+        <h3>Enviar por Email</h3>
+    </div>
+
+    <p class="option-description">
+        Envie o relatório para um email (modo simulação).
+    </p>
+
+    <form action="{{ url_for('exportar_por_email') }}" method="POST" class="email-form">
+
+        <div class="form-group">
+            <input type="email"
+                   name="email"
+                   placeholder="seu.email@exemplo.com"
+                   required>
+        </div>
+
+        <div class="form-group">
+            <select name="formato">
+                <option value="excel">Excel</option>
+                <option value="csv">CSV</option>
+                <option value="pdf">PDF (HTML)</option>
+            </select>
+        </div>
+
+        <button type="submit" class="btn-export" style="background:#e74c3c;">
+            <i class="fas fa-paper-plane"></i> Enviar
+        </button>
+
+    </form>
+</div>
+
+</div>
+</main>
+
+<footer>
+    <p>Sistema Pindureta v1.0 | Exportação de Dados</p>
+</footer>
+
+</div>
+</body>
+</html>

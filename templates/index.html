@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema Pindureta</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+<div class="container">
+
+<header>
+<h1><i class="fas fa-receipt"></i> Sistema Pindureta</h1>
+<p class="subtitle">Controle de débitos</p>
+</header>
+
+<!-- RESUMO -->
+<div class="summary-cards">
+
+<div class="card total-pendente">
+<h3><i class="fas fa-clock"></i> Total Pendente</h3>
+<p class="amount">R$ {{ "%.2f"|format(total_pendente or 0) }}</p>
+</div>
+
+<div class="card total-pago">
+<h3><i class="fas fa-check-circle"></i> Total Pago</h3>
+<p class="amount">R$ {{ "%.2f"|format(total_pago or 0) }}</p>
+</div>
+
+<div class="card total-geral">
+<h3><i class="fas fa-chart-bar"></i> Total Geral</h3>
+<p class="amount">
+R$ {{ "%.2f"|format((total_pendente or 0) + (total_pago or 0)) }}
+</p>
+</div>
+
+</div>
+
+<!-- FORMULÁRIO -->
+<div class="form-container">
+
+<h2><i class="fas fa-plus-circle"></i> Novo Débito</h2>
+
+<form action="{{ url_for('add') }}" method="POST">
+
+<div class="form-row">
+
+<div class="form-group">
+<label>Nome</label>
+<input type="text" name="nome" required>
+</div>
+
+<div class="form-group">
+<label>Valor (R$)</label>
+<input type="number" name="valor" step="0.01" min="0" required>
+</div>
+
+</div>
+
+<div class="form-group">
+<label>Descrição</label>
+<textarea name="descricao"></textarea>
+</div>
+
+<button type="submit" class="btn-add">
+<i class="fas fa-save"></i> Salvar
+</button>
+
+</form>
+</div>
+
+<!-- FLASH -->
+{% with messages = get_flashed_messages() %}
+{% if messages %}
+<div class="messages">
+{% for message in messages %}
+<div class="alert">
+{{ message }}
+</div>
+{% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- TABELA -->
+<div class="registros-container">
+
+<h2><i class="fas fa-list"></i> Registros</h2>
+
+{% if registros %}
+
+<table class="registros-table">
+
+<thead>
+<tr>
+<th>Data</th>
+<th>Nome</th>
+<th>Descrição</th>
+<th>Valor</th>
+<th>Status</th>
+<th>Pagamento</th>
+<th>Ações</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for registro in registros %}
+<tr class="registro-{{ 'pago' if registro.Status == 'Pago' else 'pendente' }}">
+
+<td>{{ registro.Data }}</td>
+<td>{{ registro.Nome }}</td>
+<td>{{ registro.Descricao }}</td>
+
+<td>R$ {{ "%.2f"|format(registro.Valor|float) }}</td>
+
+<td>{{ registro.Status }}</td>
+
+<td>{{ registro.Data_Pagamento or '-' }}</td>
+
+<td>
+
+{% if registro.Status == 'Pendente' %}
+<a href="{{ url_for('pagar', id=loop.index0) }}" class="btn-action">
+<i class="fas fa-check"></i>
+</a>
+{% endif %}
+
+<a href="{{ url_for('excluir', id=loop.index0) }}"
+class="btn-action"
+onclick="return confirm('Excluir registro?')">
+<i class="fas fa-trash"></i>
+</a>
+
+</td>
+
+</tr>
+{% endfor %}
+
+</tbody>
+</table>
+
+{% else %}
+<p>Nenhum registro encontrado.</p>
+{% endif %}
+
+<!-- EXPORTAR -->
+<div class="export-actions">
+
+<a href="{{ url_for('export_excel') }}" class="btn-export">
+<i class="fas fa-file-excel"></i> Exportar Excel
+</a>
+
+<a href="{{ url_for('export_json') }}" class="btn-export">
+<i class="fas fa-file-code"></i> Exportar JSON
+</a>
+
+</div>
+
+</div>
+
+<footer>
+<p>Sistema Pindureta v1.0</p>
+</footer>
+
+</div>
+</body>
+</html>
